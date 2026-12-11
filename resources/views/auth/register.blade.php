@@ -14,7 +14,7 @@
             @csrf
             <div class="mb-3">
                 <label class="form-label fw-semibold" for="name">Full name</label>
-                <input id="name" class="form-control" name="name" value="{{ old('name') }}" placeholder="Ahmed Hassan" required autofocus>
+                <input id="name" class="form-control" name="name" value="{{ old('name') }}" placeholder="Enter your full name" required autofocus>
             </div>
             <div class="mb-3">
                 <label class="form-label fw-semibold" for="email">Email address</label>
