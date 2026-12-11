@@ -77,9 +77,11 @@ Additional Laravel infrastructure tables: `jobs`, `job_batches`, `failed_jobs`, 
 
 Automated tests in `tests/Feature/` cover:
 
-- `AuthenticationTest`: Registration, login, invalid credentials, logout, and guest route redirects.
-- `MonitorManagementTest`: Monitor CRUD, pause/resume, authorization boundaries (403), `Check Now` HTTP status & response time persistence, and SSRF/validation rejections.
-- `MonitoringEngineQueueSchedulerTest`: Consecutive failure threshold, incident opening & automatic recovery, `monitors:dispatch-due` anti-duplication, `database` queue job execution, minute schedule registration, encrypted Telegram tokens, and `notification_logs` persistence.
+- `AuthenticationTest`: Registration, login, invalid credentials, logout, welcome email dispatch, and guest route redirects.
+- `MonitorManagementTest`: Monitor CRUD, pause/resume, authorization boundaries (403), `Check Now` HTTP status & response time persistence, dashboard metrics, and SSRF/validation rejections.
+- `MonitoringEngineQueueSchedulerTest`: Consecutive failure threshold, incident opening & automatic recovery, `monitors:dispatch-due` anti-duplication, `database` queue job execution, minute schedule registration, encrypted Telegram tokens, welcome/test/report notifications, and `notification_logs` persistence.
+- `AdvancedFeaturesTest`: Keyword response assertions, SSL certificate expiry warnings, public status pages (`/status/{slug}`), CSV exports, live dashboard JSON polling, account summary preferences, check retention pruning, and protected `/cron/dispatch` triggers.
+- `PublicUrlValidatorAndUptimeTest`: SSRF range blocking (private, loopback, CGNAT, IPv4-mapped IPv6, credentials) and uptime/latency calculations.
 - `LivePublicUrlIntegrationTest`: Real end-to-end HTTP check against `https://example.com`.
 
 Run the full suite with:
@@ -87,3 +89,14 @@ Run the full suite with:
 ```powershell
 php artisan test
 ```
+
+---
+
+## 7. Cloud Deployment Architecture (Vercel + Supabase)
+
+PulseCheck also includes serverless & container deployment configurations:
+
+- **Vercel Serverless (`api/index.php` + `vercel.json`):** Runs Laravel 12 on `vercel-php@0.8.0` (PHP 8.4) using `/tmp/storage` for ephemeral view/cache/bootstrap paths and `LOG_CHANNEL=stderr`.
+- **Supabase PostgreSQL:** Configured via `pgsql` connection in `config/database.php` with `DB_SSLMODE=require` over the IPv4-compatible Session Pooler (`port 5432`).
+- **Scheduled Checks (`/cron/dispatch` + `.github/workflows/scheduler.yml`):** Protected endpoint verified via `CRON_SECRET` to trigger `monitors:dispatch-due` on serverless environments, alongside `Dockerfile`, `Procfile`, `railway.toml`, and `render.yaml` for container hosts.
+
