@@ -12,7 +12,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo('/login')->redirectUsersTo('/dashboard');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->report(function (\Throwable $e): void {
+        $exceptions->report(function (\Throwable $e): bool {
             error_log(sprintf(
                 '[PulseCheck] %s: %s in %s:%d',
                 get_class($e),
@@ -20,6 +20,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 $e->getFile(),
                 $e->getLine()
             ));
+
+            return ! (getenv('VERCEL') || isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL']));
         });
     })->create();
 
