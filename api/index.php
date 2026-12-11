@@ -16,11 +16,25 @@ foreach ($tmpDirs as $dir) {
     }
 }
 
-$_ENV['APP_SERVICES_CACHE'] ??= '/tmp/bootstrap/cache/services.php';
-$_ENV['APP_PACKAGES_CACHE'] ??= '/tmp/bootstrap/cache/packages.php';
-$_ENV['APP_CONFIG_CACHE'] ??= '/tmp/bootstrap/cache/config.php';
-$_ENV['APP_ROUTES_CACHE'] ??= '/tmp/bootstrap/cache/routes.php';
-$_ENV['APP_EVENTS_CACHE'] ??= '/tmp/bootstrap/cache/events.php';
-$_ENV['VIEW_COMPILED_PATH'] ??= '/tmp/storage/framework/views';
+$_ENV['VERCEL'] = '1';
+$_SERVER['VERCEL'] = '1';
+putenv('VERCEL=1');
+
+$envOverrides = [
+    'APP_SERVICES_CACHE' => '/tmp/bootstrap/cache/services.php',
+    'APP_PACKAGES_CACHE' => '/tmp/bootstrap/cache/packages.php',
+    'APP_CONFIG_CACHE' => '/tmp/bootstrap/cache/config.php',
+    'APP_ROUTES_CACHE' => '/tmp/bootstrap/cache/routes.php',
+    'APP_EVENTS_CACHE' => '/tmp/bootstrap/cache/events.php',
+    'VIEW_COMPILED_PATH' => '/tmp/storage/framework/views',
+];
+
+foreach ($envOverrides as $key => $value) {
+    $_ENV[$key] ??= $value;
+    $_SERVER[$key] ??= $value;
+    if (getenv($key) === false) {
+        putenv("{$key}={$value}");
+    }
+}
 
 require __DIR__ . '/../public/index.php';
