@@ -278,4 +278,17 @@ class AdvancedFeaturesTest extends TestCase
         $this->assertDatabaseMissing('monitor_checks', ['id' => $oldCheck->id]);
         $this->assertDatabaseHas('monitor_checks', ['id' => $recentCheck->id]);
     }
+
+    public function test_cron_dispatch_endpoint_requires_valid_secret(): void
+    {
+        config(['app.cron_secret' => 'super-secret-cron-token']);
+
+        $this->get('/cron/dispatch')->assertForbidden();
+        $this->withHeader('Authorization', 'Bearer wrong-token')->get('/cron/dispatch')->assertForbidden();
+
+        $this->withHeader('Authorization', 'Bearer super-secret-cron-token')
+            ->getJson('/cron/dispatch')
+            ->assertOk()
+            ->assertJsonPath('ok', true);
+    }
 }

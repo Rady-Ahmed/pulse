@@ -1,0 +1,15 @@
+name: PulseCheck Scheduled Checks
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  dispatch-due-monitors:
+    if: vars.PULSECHECK_URL != '' && secrets.CRON_SECRET != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger PulseCheck due monitor checks
+        run: |
+          curl -fsSL -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ vars.PULSECHECK_URL }}/cron/dispatch"

@@ -17,4 +17,5 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
     'monitor_user_agent' => env('MONITOR_USER_AGENT', 'PulseCheck/1.0 (+uptime monitoring)'),
+    'cron_secret' => env('CRON_SECRET'),
 ];
